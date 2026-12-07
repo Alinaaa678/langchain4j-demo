@@ -196,7 +196,7 @@ cd /d "D:\学习\大三上\Web\langchain4j-demo\frontend"
 npm run build
 ```
 
-当前共有 **30 项离线后端测试**，覆盖：
+当前共有 **35 项离线后端测试**，覆盖：
 
 - ChatModel、系统提示词、多模态消息与 AiServices 基础示例；
 - 5 份课程文档加载、章节排序和关键词检索；
@@ -204,6 +204,8 @@ npm run build
 - 普通对话不注入 RAG，RAG 提示词注入和来源返回；
 - `@Tool` 真实执行及工具结果回传；
 - 同一会话记忆、不同会话隔离、输入护栏在模型调用前拦截；
+- 手动消息列表与 `MessageWindowChatMemory` 两种记忆写法；
+- 本地图片 Base64 与公网图片 URL 两种多模态消息；
 - 流式 token、RAG 来源、工具记录、done 和 error 事件；
 - 图片文本组合请求、非法 MIME 拦截；
 - 健康检查、普通对话、RAG、工具、SSE、多模态 HTTP 接口；
@@ -256,7 +258,31 @@ npm run build
 | GET | `/api/health` | 服务、模型配置和知识库状态 |
 | DELETE | `/api/chat/{conversationId}` | 清除指定会话记忆 |
 
-## 八、目录
+## 八、课程十讲对照
+
+课程十个视频的简介都附有同一份 Markdown 笔记，本项目按十讲内容逐项落地：
+
+| 课次 | 视频主题 | 项目实现 | 验证方式 |
+| --- | --- | --- | --- |
+| 1 | ChatModel | `ModelFactory` 通过百炼 OpenAI 兼容接口调用 `qwen-max`；`demo/ChatModelDemo` 演示字符串与消息两种调用 | `LangChain4jLessonsTest.chatModelSupports*` |
+| 2 | 系统提示词与多模态 | 提示词外置为 `resources/system-prompt.txt`，接口用 `@SystemMessage(fromResource = ...)` 加载；`MultimodalDemo` 支持本地图片 Base64 与公网图片 URL；`MultimodalService` 支撑前端图片上传 | `LangChain4jLessonsTest.multimodal*`、`MultimodalServiceTest` |
+| 3 | AiService 接口 | `ProgrammingAssistant` / `StreamingProgrammingAssistant` 使用 `AiServices.builder`、`@MemoryId`、`@UserMessage`、`@SystemMessage`；`QuizAssistant` 演示提示词变量 | `LangChain4jLessonsTest.aiServiceCreates*`、`AssistantServiceTest` |
+| 4 | ChatMemory | 每个 `conversationId` 一个 `MessageWindowChatMemory`（默认 20 条），并提供 DELETE 清理接口；`demo/ChatMemoryDemo` 同时演示手动消息列表与窗口记忆 | `AssistantConversationTest`、`LangChain4jLessonsTest.manualMemory*` |
+| 5 | RAG | `CourseDocumentRepository` 读取 5 份 Markdown；`VectorMarkdownContentRetriever` 使用 `DocumentByParagraphSplitter(1000, 200)`、文件名前缀、`text-embedding-v4`、`InMemoryEmbeddingStore`、`EmbeddingStoreContentRetriever(maxResults=5, minScore=0.75)`；另有离线关键词检索 | `VectorMarkdownContentRetrieverTest`、RAG 接口测试 |
+| 6 | Tool 与 MCP | `LinuxCourseTools` 用 `@Tool` 返回课程章节；`SessionLinuxCourseTools` 处理流式线程；`McpConfiguration` 可选接入智谱 Web Search MCP | 工具接口测试、前端工具回执 |
+| 7 | InputGuardrail | `SafeInputGuardrail` 在模型调用前拦截 `kill`、`evil`，接口声明 `@InputGuardrails` | `AssistantConversationTest` 护栏用例 |
+| 8 | Observability | `ChatModelListenerConfig` 记录请求、响应、异常，并注入 `ModelFactory` 创建的所有模型 | 后端日志 |
+| 9 | StreamingOutput | `langchain4j-reactor` + `StreamingChatModel`，`Flux<ServerSentEvent>` 输出 `token`/`meta`/`done`/`error`，CORS 与 `@RequestParam` 均已显式配置 | `StreamingAssistantServiceTest`、HTTP SSE 测试 |
+| 10 | Coding Agent 写前端 | Vue 3 + Vite 聊天页，用户消息居右、AI 居左，自动生成会话 ID，`EventSource` 接收 SSE，支持 RAG 来源与工具回执 | `npm run build`、手工验收 |
+
+与视频原始示例的有意差异：
+
+- 验收文档只要求“百炼 `qwen-max` 接口”，本项目通过百炼 OpenAI 兼容地址调用 `qwen-max`，并统一接入模型监听器；没有引入额外的 community starter，避免影响已验证的流式、向量和多模态链路。
+- 课程章节工具读取本地同源 Markdown，而不是用 Jsoup 抓课程博客：博客首页当前混有 Nginx、Shell 等无关文章，还会漏掉部分课程文档，直接抓取会破坏“5 个章节”的验收结果；`@Tool` 用法与视频一致。
+- 前端使用原生 `fetch` 与 `EventSource`，SSE 场景比 Axios 更合适。
+- MCP 默认关闭，需要时按第四节设置 `MCP_ENABLED=true`。
+
+## 九、目录
 
 ```text
 langchain4j-demo/
@@ -273,17 +299,20 @@ langchain4j-demo/
 │   ├── assistant/service/            # 同步／流式 AiServices 与会话记忆
 │   ├── assistant/tool/               # 课程工具与跨线程请求跟踪
 │   ├── config/ModelFactory.java
-│   └── demo/                         # 原课程学习示例
-├── src/main/resources/rag/           # 5 份课程 Markdown
-└── src/test/                         # 30 项离线单元与 HTTP 集成测试
+│   └── demo/                         # ChatModel、提示词、多模态、记忆、AiService 示例
+├── src/main/resources/
+│   ├── system-prompt.txt             # 系统提示词
+│   └── rag/                          # 5 份课程 Markdown
+└── src/test/                         # 35 项离线单元与 HTTP 集成测试
 ```
 
-## 九、常见问题
+## 十、常见问题
 
 - **CMD 提示“文件名、目录名或卷标语法不正确”**：不要把 `$env:...` 粘贴到 CMD，请使用本文的 `set "NAME=VALUE"`。
 - **页面显示“等待配置 API Key”**：在启动后端的同一个 CMD 设置 `DASHSCOPE_API_KEY`，然后重启后端。
 - **返回 401 或鉴权错误**：检查百炼密钥是否有效、账户是否有可用额度。
 - **RAG 首次请求较慢**：默认正在调用向量模型并建立内存索引；离线演示可设置 `RAG_PROVIDER=local`。
 - **RAG 素材目录不存在**：从项目根目录启动，或用 `RAG_DIRECTORY` 指定素材目录的绝对路径。
+- **流式回答或系统提示词出现乱码**：LangChain4j 1.1.0 的 SSE 解析和 `@SystemMessage(fromResource)` 都会使用 JVM 默认字符集。本项目已在 `pom.xml` 为 `spring-boot:run` 和测试固定 `-Dfile.encoding=UTF-8`，不要手动去掉；从 IDEA 直接运行时请在 VM options 里加同一参数。
 - **SSE 中途断开**：检查后端进程和日志；前端会显示 `error` 事件或连接中断提示。
 - **MCP 启动失败**：确认 `BIGMODEL_API_KEY` 有效且网络可访问智谱；基础验收可先保持 `MCP_ENABLED=false`。

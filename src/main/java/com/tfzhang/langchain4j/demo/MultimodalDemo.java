@@ -39,4 +39,18 @@ public final class MultimodalDemo {
         ChatResponse response = visionModel.chat(userMessage);
         return response.aiMessage().text();
     }
+
+    /** 第（2）课：图片也可以直接传公网 URL，由模型侧下载后理解。 */
+    public static String describeImageUrl(ChatModel visionModel, String imageUrl) {
+        if (imageUrl == null || !(imageUrl.startsWith("http://") || imageUrl.startsWith("https://"))) {
+            throw new IllegalArgumentException("图片地址必须是 http(s) URL：" + imageUrl);
+        }
+
+        UserMessage userMessage = UserMessage.from(
+                TextContent.from("请描述这张图片的内容，并用一句话概括它的用途。"),
+                ImageContent.from(imageUrl)
+        );
+        ChatResponse response = visionModel.chat(userMessage);
+        return response.aiMessage().text();
+    }
 }

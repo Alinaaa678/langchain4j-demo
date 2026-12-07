@@ -8,6 +8,7 @@ import com.tfzhang.langchain4j.assistant.tool.LinuxCourseTools;
 import com.tfzhang.langchain4j.assistant.tool.RequestTrace;
 import com.tfzhang.langchain4j.support.RecordingChatModel;
 import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.data.message.SystemMessage;
 import dev.langchain4j.data.message.ToolExecutionResultMessage;
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import dev.langchain4j.model.chat.ChatModel;
@@ -64,6 +65,18 @@ class AssistantServiceTest {
         assertEquals("普通回答", response.answer());
         assertTrue(response.sources().isEmpty());
         assertFalse(model.lastRequest().messages().get(1).toString().contains("课程资料"));
+    }
+
+    @Test
+    void systemPromptIsLoadedFromResource() {
+        RecordingChatModel model = new RecordingChatModel("回答");
+        AssistantService service = service(model);
+
+        service.chat(new ChatRequest("你好", "prompt-session", "chat"));
+
+        SystemMessage systemMessage = (SystemMessage) model.lastRequest().messages().get(0);
+        assertTrue(systemMessage.text().contains("Linux 编程助手"));
+        assertTrue(systemMessage.text().contains("检索到的课程资料"));
     }
 
     @Test
