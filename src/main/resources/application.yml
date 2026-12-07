@@ -1,0 +1,23 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: langchain4j-programming-assistant
+  jackson:
+    default-property-inclusion: non_null
+
+app:
+  rag:
+    provider: ${RAG_PROVIDER:vector}
+    directory: ${RAG_DIRECTORY:src/main/resources/rag}
+    max-results: 5
+    min-score: 0.75
+  chat:
+    max-memory-messages: 20
+  mcp:
+    enabled: ${MCP_ENABLED:false}
+
+logging:
+  level:
+    com.tfzhang.langchain4j: INFO
