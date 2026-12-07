@@ -22,8 +22,6 @@ public class McpConfiguration {
         }
         HttpMcpTransport transport = new HttpMcpTransport.Builder()
                 .sseUrl("https://open.bigmodel.cn/api/mcp/web_search/sse?Authorization=" + apiKey)
-                .logRequests(true)
-                .logResponses(true)
                 .build();
         return new DefaultMcpClient.Builder()
                 .key("courseWebSearch")

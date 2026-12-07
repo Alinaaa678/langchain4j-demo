@@ -1,0 +1,16 @@
+启动前检查未通过，请按顺序确认：
+
+1. 目录结构
+   jdk-17.0.20.1+1、apache-maven-3.9.9 和 langchain4j-demo 应该在同一个文件夹下，
+   不要把 langchain4j-demo 单独拷走运行。
+
+2. API Key 只设置一次
+   打开 CMD 执行：
+       setx DASHSCOPE_API_KEY "sk-你的百炼Key"
+   然后关掉所有已打开的命令行和 IDEA，再重新双击本脚本。
+   设置是否成功可以用 echo %DASHSCOPE_API_KEY% 检查。
+
+3. 首次启动需要联网
+   Maven 第一次运行会下载依赖，请确认网络可以访问 Maven 仓库。
+
+处理完成后，重新双击 run-backend.cmd 即可。

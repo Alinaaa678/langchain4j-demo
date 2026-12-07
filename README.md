@@ -46,6 +46,11 @@ set "DASHSCOPE_API_KEY=你的百炼 API Key"
 
 后端地址为 `http://localhost:8080`，健康检查为 `GET /api/health`。密钥未配置时服务仍能启动，但真实对话会返回明确提示。
 
+更省事的方式：
+
+- 首次使用先执行一次 `setx DASHSCOPE_API_KEY "你的百炼 API Key"`，之后新开的窗口都会自动带上，不必每次 `set`。
+- 直接双击项目根目录的 `run-backend.cmd` 即可启动后端；脚本会自动定位 JDK 17 与 Maven，并检查 API Key 是否已设置。
+
 默认使用向量 RAG：
 
 ```bat
@@ -88,6 +93,11 @@ npm run dev
 ```
 
 打开 `http://localhost:7100/`。Vite 将 `/api` 请求代理到 `http://localhost:8080`。
+
+更省事的方式：
+
+- 双击项目根目录的 `run-frontend.cmd`：自动检查 Node.js，首次自动 `npm install`，启动后自动打开浏览器；端口 7100 被占用时 Vite 会自动顺延。
+- 双击项目根目录的 `start-all.cmd`：一次开两个窗口，先启动后端、再启动前端。重复双击前请先关掉旧窗口，避免端口冲突。
 
 右上角显示“qwen-max 已配置”表示后端已读取百炼密钥。普通聊天通过原生 `EventSource` 接收 SSE；健康检查、删除会话和图片上传仍使用 `fetch`。
 
